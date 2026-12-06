@@ -32,7 +32,21 @@ Check if the installation worked by running the following in your terminal.
 kirby
 ```
 
-This should print the Kirby CLI version and a list of available commands
+This should print the Kirby CLI version and a list of available commands.
+
+### Local installation
+
+Alternatively you can install the CLI as a dependency of your site project:
+
+```
+composer require getkirby/cli
+```
+
+You can then call the CLI using:
+
+```
+vendor/bin/kirby
+```
 
 ## Available core commands
 

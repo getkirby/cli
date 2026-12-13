@@ -22,7 +22,7 @@ runs:
   steps:
     - name: Setup PHP cache environment
       id: php-cache
-      uses: shivammathur/cache-extensions@0769e8b0c165c62888174c0fe66557ca1616ae45 # pin@1.15.12
+      uses: shivammathur/cache-extensions@566a4203069e7a8ec65272359982486cf59ce81c # pin@1.15.13
       with:
         php-version: ${{ inputs.php }}
         extensions: ${{ inputs.extensions }}

@@ -13,6 +13,7 @@ use Kirby\Data\YamlSpyc;
 use Kirby\Data\YamlSymfony;
 use PHPUnit\Framework\Attributes\CoversClass;
 use ReflectionMethod;
+use Symfony\Component\Yaml\Exception\ParseException;
 
 #[CoversClass(SymfonyYaml::class)]
 class SymfonyYamlTest extends TestCase
@@ -316,6 +317,31 @@ class SymfonyYamlTest extends TestCase
 		$this->assertSame([], $this->call('checkContent', $cli, $cli->kirby()));
 	}
 
+	public function testConvertContentWithSpycErrors(): void
+	{
+		$cli = $this->createCLIWithKirby(content: [
+			'yaml-faq/yaml-faq.txt' => "Title: FAQ\n\n----\n\nFaq:\n\n- \n  answer: |\n    It depends.\n    Read more in (link: page://abc text: our guide).\n  question: How much?\n",
+		]);
+
+		$this->blueprint('yaml-faq', "title: FAQ\nfields:\n  faq:\n    type: structure\n    fields:\n      answer:\n        type: textarea\n      question:\n        type: text\n");
+		$this->setupOutputCapture();
+
+		$files = $this->call('checkContent', $cli, $cli->kirby());
+		$this->assertCount(1, $files);
+		$this->assertSame([], $this->call('convertContent', $cli, $files));
+
+		$faq = $cli->kirby()->page('yaml-faq')->version()->read()['faq'];
+
+		$this->assertSame([[
+			'answer'   => "It depends.\nRead more in (link: page://abc text: our guide).",
+			'question' => 'How much?'
+		]], YamlSymfony::decode($faq));
+
+		// Spyc cannot read the converted content,
+		// but it does not need to be converted again
+		$this->assertSame([], $this->call('checkContent', $cli, $cli->kirby()));
+	}
+
 	public function testConvertContentWithSymfonySyntax(): void
 	{
 		// Symfony YAML cannot read the handle, Spyc misreads the text
@@ -376,6 +402,24 @@ class SymfonyYamlTest extends TestCase
 			'fields.hasHeadline.options.1: false → "no"',
 			'fields.headline.when.hasHeadline: true → "yes"',
 		], $this->call('diff', $yaml));
+	}
+
+	public function testDiffWithSpycErrors(): void
+	{
+		$this->kirby();
+
+		// YAML that only Symfony YAML can read
+		foreach ([
+			"help: |-\n  Read more\n  in (link: page://abc text: our guide)",
+			"help: \"Read more\n  in (link: page://abc text: our guide)\"",
+		] as $yaml) {
+			$this->assertSame([], $this->call('diff', $yaml), $yaml);
+			$this->assertSame([], $this->call('diff', $yaml, null, true), $yaml);
+		}
+
+		// YAML that neither of them can read
+		$this->expectException(ParseException::class);
+		$this->call('diff', 'help: in (link: page://abc text: our guide)');
 	}
 
 	public function testIsSpycArray(): void

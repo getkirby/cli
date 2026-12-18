@@ -478,12 +478,17 @@ class SymfonyYaml extends Command
 		string|null $path = null,
 		bool $blueprint = false
 	): array {
-		return static::differences(
-			YamlSpyc::decode($yaml),
-			YamlSymfony::decode($yaml),
-			$path,
-			$blueprint
-		);
+		$symfony = YamlSymfony::decode($yaml);
+
+		try {
+			$spyc = YamlSpyc::decode($yaml);
+		} catch (Throwable) {
+			// Spyc cannot have written what it cannot read,
+			// so the YAML is already meant for Symfony YAML
+			return [];
+		}
+
+		return static::differences($spyc, $symfony, $path, $blueprint);
 	}
 
 	protected static function differences(

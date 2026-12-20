@@ -17,13 +17,13 @@ use RecursiveIteratorIterator;
  */
 class KirbyInstallation
 {
-	protected \Kirby\Cms\App|null $app = null;
-	protected string $tempDir;
-	protected string $version;
-
 	protected static string|null $baseDir = null;
 	protected static string|null $bootstrappedVersion = null;
 	protected static array $downloadedVersions = [];
+
+	protected \Kirby\Cms\App|null $app = null;
+	protected string $tempDir;
+	protected string $version;
 
 	/**
 	 * Creates a new temporary Kirby installation

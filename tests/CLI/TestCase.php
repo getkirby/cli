@@ -12,6 +12,22 @@ class TestCase extends BaseTestCase
 	protected KirbyInstallation|null $kirbyInstallation = null;
 	protected BufferWriter|null $outputBuffer = null;
 
+	protected function tearDown(): void
+	{
+		// Clean up any Kirby fixture
+		if ($this->kirbyInstallation !== null) {
+			$this->kirbyInstallation->cleanup();
+			$this->kirbyInstallation = null;
+
+			// Kirby registers error handlers, restore to default
+			restore_error_handler();
+			restore_exception_handler();
+		}
+
+		$this->cli = null;
+		$this->outputBuffer = null;
+	}
+
 	/**
 	 * Asserts that the captured output contains the expected string
 	 */
@@ -111,21 +127,5 @@ class TestCase extends BaseTestCase
 		$cli->climate()->output->defaultTo('buffer');
 
 		return $this->outputBuffer;
-	}
-
-	protected function tearDown(): void
-	{
-		// Clean up any Kirby fixture
-		if ($this->kirbyInstallation !== null) {
-			$this->kirbyInstallation->cleanup();
-			$this->kirbyInstallation = null;
-
-			// Kirby registers error handlers, restore to default
-			restore_error_handler();
-			restore_exception_handler();
-		}
-
-		$this->cli = null;
-		$this->outputBuffer = null;
 	}
 }

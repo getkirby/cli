@@ -21,6 +21,18 @@ class SymfonyYamlTest extends TestCase
 	protected const EVENTS = "Title: Events\n\n----\n\nDates:\n\n- \n  date: 2024-01-01\n  title: Opening\n- \n  date: 2024-02-01\n  title: Closing\n";
 	protected const TEAM   = "Title: Team\n\n----\n\nSocial:\n\n- \n  handle: @kirby\n";
 
+	protected function tearDown(): void
+	{
+		// Kirby caches the loaded blueprints by name, also across
+		// app instances, but the tests write different blueprints
+		// with the same name
+		if (class_exists(Blueprint::class, false) === true) {
+			Blueprint::$loaded = [];
+		}
+
+		parent::tearDown();
+	}
+
 	protected function blueprint(string $name, string $yaml): void
 	{
 		$dir = $this->kirbyRoot() . '/site/blueprints/pages';
@@ -60,18 +72,6 @@ class SymfonyYamlTest extends TestCase
 		$cli->climate()->arguments->parse($dryrun === true ? ['kirby', '--dry-run'] : ['kirby']);
 
 		return $cli;
-	}
-
-	protected function tearDown(): void
-	{
-		// Kirby caches the loaded blueprints by name, also across
-		// app instances, but the tests write different blueprints
-		// with the same name
-		if (class_exists(Blueprint::class, false) === true) {
-			Blueprint::$loaded = [];
-		}
-
-		parent::tearDown();
 	}
 
 	public function testArgs(): void

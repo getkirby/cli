@@ -12,6 +12,11 @@ use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 #[CoversClass(CLI::class)]
 class CLITest extends TestCase
 {
+	protected function setUp(): void
+	{
+		chdir(__DIR__ . '/fixtures');
+	}
+
 	/**
 	 * Creates a CLI instance that behaves
 	 * like it runs inside a web request
@@ -44,11 +49,6 @@ class CLITest extends TestCase
 		fclose($pipes[1]);
 
 		return [proc_close($process), $output];
-	}
-
-	protected function setUp(): void
-	{
-		chdir(__DIR__ . '/fixtures');
 	}
 
 	public function testClimate(): void

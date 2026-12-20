@@ -56,7 +56,7 @@
 			"composer validate --strict --no-check-version --no-check-all",
 			"cpx icanhazstring/composer-unused:0.9.9 --no-progress"
 		],
-		"analyze:psalm": "cpx vimeo/psalm:6.20.4",
+		"analyze:psalm": "cpx vimeo/psalm:7.38.0",
 		"ci": [
 			"@fix",
 			"@analyze",

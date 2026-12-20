@@ -11,6 +11,12 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Help::class)]
 class HelpTest extends TestCase
 {
+	protected function setUp(): void
+	{
+		// Change to Fixtures directory for consistent command discovery
+		chdir(__DIR__ . '/../fixtures');
+	}
+
 	/**
 	 * Runs the command with the --raw option
 	 * and returns the printed lines
@@ -24,12 +30,6 @@ class HelpTest extends TestCase
 		Help::command($cli);
 
 		return explode(PHP_EOL, trim($this->getOutput()));
-	}
-
-	protected function setUp(): void
-	{
-		// Change to Fixtures directory for consistent command discovery
-		chdir(__DIR__ . '/../fixtures');
 	}
 
 	public function testArgs(): void

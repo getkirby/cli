@@ -24,10 +24,10 @@
 		"source": "https://github.com/getkirby/cli"
 	},
 	"require": {
-		"php": "~8.2.0 || ~8.3.0 || ~8.4.0 || ~8.5.0 || ~8.6.0",
+		"php": "~8.3.0 || ~8.4.0 || ~8.5.0 || ~8.6.0",
 		"ext-zip": "*",
 		"composer-runtime-api": "^2.2",
-		"guzzlehttp/guzzle": "^8.6.0",
+		"guzzlehttp/guzzle": "^8.8.1",
 		"league/climate": "^3.12.1"
 	},
 	"autoload": {
@@ -52,14 +52,17 @@
 			"@analyze:composer",
 			"@analyze:psalm"
 		],
-		"analyze:composer": "composer validate --strict --no-check-version --no-check-all",
-		"analyze:psalm": "cpx vimeo/psalm:6.16.1",
+		"analyze:composer": [
+			"composer validate --strict --no-check-version --no-check-all",
+			"cpx icanhazstring/composer-unused:0.9.9 --no-progress"
+		],
+		"analyze:psalm": "cpx vimeo/psalm:7.38.0",
 		"ci": [
 			"@fix",
 			"@analyze",
 			"@test"
 		],
-		"fix": "cpx getkirby/php-cs:^0.2 fix",
-		"test": "cpx phpunit/phpunit:12.5.34"
+		"fix": "cpx getkirby/php-cs:0.3.0 fix",
+		"test": "cpx phpunit/phpunit:12.5.48"
 	}
 }
